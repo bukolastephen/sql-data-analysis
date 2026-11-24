@@ -84,3 +84,45 @@ FROM sales_time
 		
 
 SELECT * FROM clean_retail
+
+-- ANALYSIS --
+
+
+-- WHICH CUSTOMERS BUY THE MOST PRODUCT
+
+SELECT TOP 5 customer_id, SUM(quantity) AS total_quantity_bought
+FROM clean_retail
+GROUP BY customer_id
+ORDER BY SUM(quantity) DESC
+
+
+-- WHICH DATE HAS THE HIGHEST NUMBER OF PURCHASE
+
+SELECT TOP 5 sale_date, COUNT(*) AS total_number_of_sales
+FROM clean_retail
+GROUP BY sale_date
+ORDER BY COUNT(*) DESC
+
+-- WHICH DAY OF THE WEEK DO CUSTOMERS MAKE THE MOST PURCASHES
+
+SELECT FORMAT(sale_date, 'ddddddd') AS day_of_week, 
+COUNT(*) AS total_number_of_PURCHASES
+FROM clean_retail
+GROUP BY FORMAT(sale_date, 'ddddddd')
+ORDER BY COUNT(*) DESC
+
+-- WHICH CATEGORY OF PRODUCTS DO CUSTOMERS BUY THE MOST IN QUANTITY
+
+SELECT category, 
+SUM(quantity) AS total_quantity
+FROM clean_retail
+GROUP BY category
+ORDER BY SUM(quantity) DESC
+
+-- WHICH DAY OF THE WEEK DO THE STORE MAKES THE MOST SALES
+
+SELECT FORMAT(sale_date, 'ddddddd') AS day_of_week, 
+SUM(total_sale) AS total_sales_price , AVG(total_sale) AS average_sales_price
+FROM clean_retail
+GROUP BY FORMAT(sale_date, 'ddddddd')
+ORDER  BY SUM(total_sale) DESC
