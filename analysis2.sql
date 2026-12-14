@@ -1,4 +1,7 @@
-SELECT * FROM retail
+USE SalesDB
+EXEC SP_RENAME 'retail', 'Retail'
+
+SELECT * FROM Retail
 
 -- DATA CLEANING
 
@@ -126,3 +129,113 @@ SUM(total_sale) AS total_sales_price , AVG(total_sale) AS average_sales_price
 FROM clean_retail
 GROUP BY FORMAT(sale_date, 'ddddddd')
 ORDER  BY SUM(total_sale) DESC
+
+-- WHAT IS THE TOTA REVENUE GENERATED FROM ALL THE SALES
+
+SELECT SUM(total_sale) AS total_revenue
+FROM clean_retail
+
+-- WHAT IS THE AVERAGE TRANSACTION VALUE
+
+SELECT AVG(total_sale) AS average_transaction_value
+FROM clean_retail
+
+-- WHICH PRODUCT CATEGORY GENERATES THE MOST REVENUE
+
+SELECT category,
+SUM(total_sale) AS total_revenue_per_category	
+FROM clean_retail
+GROUP BY category	
+ORDER BY SUM(total_sale) DESC
+
+
+-- WHAT IS THE TOTAL QUANTITY OF PRODUCT SOLD
+
+SELECT SUM(quantity) AS total_quantity_sold
+FROM clean_retail
+
+-- WHAT AGE GROUP CONTRIBUTES THE MOST TO SALES
+SELECT age_group, SUM(total_sale) AS total_sales_per_age_group
+FROM(
+		SELECT 
+			CASE WHEN age < 18 THEN 'UNDER AGE'
+				WHEN age BETWEEN 18 AND 25 THEN 'YOUNG ADULT'
+				WHEN age BETWEEN 26 AND 35 THEN 'ADULT'
+				WHEN age BETWEEN 36 AND 50 THEN 'MIDDLE AGED'
+				ELSE 'SENIOR CITIZEN' END AS age_group,
+			total_sale
+		FROM clean_retail
+	) s
+	GROUP BY age_group
+	ORDER BY SUM(total_sale) DESC
+
+
+-- IS THERE A SIGNIFICANT DIFFERENCE IN SALES BETWEEN MALE AND FEMALE CUSTOMERS
+
+SELECT gender, SUM(total_sale) AS total_sales_per_gender
+FROM clean_retail
+GROUP BY gender
+
+-- WHAT IS THE AVERAGE SPENDING PER CUSTOMER
+
+SELECT customer_id, AVG(total_sale) AS average_spending_per_customer
+FROM clean_retail
+GROUP BY customer_id
+
+-- ARE THERE ANY SEASONAL TRENDS IN SALES
+
+SELECT FORMAT(sale_date, 'MMMM') AS month, SUM(total_sale) AS total_sales_per_month
+FROM clean_retail
+GROUP BY FORMAT(sale_date, 'MMMM')
+ORDER BY SUM(total_sale) DESC
+
+SELECT FORMAT(sale_date, 'yyyy') AS year, SUM(total_sale) AS total_sales_per_year
+FROM clean_retail	
+GROUP BY FORMAT(sale_date, 'yyyy')
+ORDER BY SUM(total_sale) DESC
+
+SELECT FORMAT(sale_date, 'yyyy-MMMM') AS month_year, SUM(total_sale) AS total_sales_per_month_year
+FROM clean_retail
+GROUP BY FORMAT(sale_date, 'yyyy-MMMM')
+ORDER BY SUM(total_sale) DESC
+
+SELECT DATEPART(QUARTER, sale_date) AS quarter, SUM(total_sale) AS total_sales_per_quarter
+FROM clean_retail
+GROUP BY DATEPART(QUARTER, sale_date)
+ORDER BY SUM(total_sale) DESC
+
+---WHICH CATEGORY GENERATE HIGH REVENUE BUT RELATIVELY LOW PROFITS
+
+SELECT category, SUM(total_sale) AS total_revenue, SUM(cogs) AS total_cost_of_goods_sold,
+		SUM(total_sale) - SUM(cogs) AS total_profit
+FROM clean_retail
+GROUP BY category
+ORDER BY total_profit ASC
+
+
+-- WHICH PRODUCTS HAVE THE HIGHEST PROFIT MARGINS
+
+SELECT category, SUM(total_sale) AS total_revenue, SUM(cogs) AS total_cost_of_goods_sold,
+		SUM(total_sale) - SUM(cogs) AS total_profit,
+		(SUM(total_sale) - SUM(cogs)) / SUM(total_sale) * 100 AS profit_margin_percentage
+FROM clean_retail
+GROUP BY category
+ORDER BY profit_margin_percentage DESC
+
+
+-- WHICH CUSTOMERS HAVE THE HIGHEST LIFETIME VALUE
+
+SELECT customer_id, SUM(total_sale) AS lifetime_value
+FROM clean_retail	
+GROUP BY customer_id
+ORDER BY SUM(total_sale) DESC
+
+
+-- WHICH CUSTOMERS HAVE THE HIGHEST AVERAGE ORDER VALUE
+
+SELECT customer_id, AVG(total_sale) AS average_order_value
+FROM clean_retail		
+GROUP BY customer_id
+ORDER BY AVG(total_sale) DESC
+
+
